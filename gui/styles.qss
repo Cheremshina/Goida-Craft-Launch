@@ -1,0 +1,93 @@
+QMainWindow {
+    background-color: #1a0f08;
+    border: none;
+}
+
+QWidget {
+    font-family: "Segoe UI", "Arial", sans-serif;
+}
+
+#loginPage {
+    background-color: #1a0f08;
+}
+
+#mainBackground {
+    background-color: #1a0f08;
+    border: none;
+}
+
+QLineEdit {
+    background-color: rgba(40, 30, 20, 0.5);
+    border: 1px solid #6b4a2b;
+    border-radius: 10px;
+    padding: 12px 15px;
+    color: #f0d080;
+    font-size: 14px;
+}
+QLineEdit:focus {
+    border-color: #d4a017;
+    background-color: rgba(60, 40, 25, 0.6);
+}
+QLineEdit::placeholder {
+    color: #8b7a5a;
+}
+
+QPushButton {
+    background-color: #4a3520;
+    color: #f0d080;
+    border: 1px solid #6b4a2b;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+QPushButton:hover {
+    background-color: #5a4028;
+    border-color: #d4a017;
+    color: #f0e0b0;
+}
+QPushButton:pressed {
+    background-color: #2a1a0e;
+}
+
+QCheckBox {
+    color: #c0a080;
+    spacing: 8px;
+}
+QCheckBox::indicator {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1px solid #6b4a2b;
+    background-color: #2a1a0e;
+}
+QCheckBox::indicator:checked {
+    background-color: #d4a017;
+    border-color: #d4a017;
+}
+QCheckBox::indicator:hover {
+    border-color: #d4a017;
+}
+
+#sidebar {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #2a1a0e, stop:1 #1a0f08);
+    border-right: 1px solid #4a3520;
+}
+QPushButton#sidebarButton {
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    color: #b8946a;
+    font-size: 24px;
+    font-weight: bold;
+}
+QPushButton#sidebarButton:hover {
+    background: rgba(212, 160, 23, 0.2);
+    color: #f0c060;
+}
+QPushButton#sidebarButton:checked {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #d4a017, stop:1 #b8860b);
+    color: #2b1a0e;
+}
