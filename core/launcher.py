@@ -9,14 +9,15 @@ def launch_minecraft(config, client_dir):
 
     memory = config.get("memory", "auto")
     if memory == "auto":
-        memory = "2048M"
+        memory = "6048M"
 
     options = {
         "username": config.get("username"),
         "uuid": config.get("uuid"),
         "token": config.get("access_token"),
         "jvm_args": [f"-Xmx{memory}", f"-Xms{memory}"],
-        "game_directory": client_dir
+        "game_directory": client_dir,
+        "executable_path": "javaw"
     }
 
     command = mll.command.get_minecraft_command(version_name, client_dir, options)

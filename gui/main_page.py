@@ -1,12 +1,13 @@
 from PySide6.QtWidgets import (
     QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout,
-    QFrame, QGridLayout, QApplication, QProgressDialog
+    QFrame, QGridLayout, QApplication, QProgressDialog, QComboBox
 )
 from PySide6.QtCore import Qt, QTimer, QThread, Signal
 from PySide6.QtGui import QPixmap, QMovie
 from core.launcher import launch_minecraft
 from core.downloader import install_minecraft_neoforge, is_neoforge_installed
 from core.auth import check_status
+from core.updater import check_and_update_build, get_build_info
 import os
 
 # ---------- ПОТОК ДЛЯ УСТАНОВКИ ----------
@@ -54,46 +55,56 @@ class MainPage(QWidget):
         bg_layout.setSpacing(15)
         self.background_frame.setLayout(bg_layout)
 
-        # ---------- МЕНЮ ----------
-        menu_layout = QHBoxLayout()
-        menu_layout.setSpacing(25)
-
-        logo = QLabel("ГОЙДАКРАФТ")
-        logo.setStyleSheet("font-size: 22px; font-weight: bold; color: #d4a017;")
-        menu_layout.addWidget(logo)
-
-        menu_layout.addStretch()
-        bg_layout.addLayout(menu_layout)
-
         # ---------- ЗАГОЛОВОК ----------
-        title = QLabel("Тихо не спеша заходи на Гойда крафт\n"
-                       "\n"
-                       "\n"
-                       "\n"
-                       "\n"
-                       "\n"
-                       "\n"
-                       "\n"
-                       "\n"
-                       "\n"
-                       "\n"
-                       "\n"
-                       "\n")
+        title = QLabel("Тихо не спеша заходи на Гойда крафт")
         title.setAlignment(Qt.AlignCenter)
         title.setStyleSheet("font-size: 28px; font-weight: bold; color: #f0d080;")
         bg_layout.addWidget(title)
 
-        # ---------- КНОПКА "ИГРАТЬ" ----------
+        # ---------- ОПИСАНИЕ ----------
+        opis = QLabel("GoidaCraft — технологическая сборка на базе мода Create.\n"
+                      "Автоматизация, сложные механизмы, поезда, cамолёты \n"
+                      "И большие производственные цепочки.\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n"
+                      "\n")
+        opis.setAlignment(Qt.AlignLeft)
+        opis.setStyleSheet("font-size: 20px; color: #c0a080;")
+        bg_layout.addWidget(opis)
+
+        # ---------- ВЫБОР СБОРКИ + КНОПКА "ИГРАТЬ" ----------
+        play_layout = QHBoxLayout()
+        play_layout.setSpacing(20)
+
+
+        # Кнопка "ИГРАТЬ"
         self.play_btn = QPushButton("▶ ИГРАТЬ")
         self.play_btn.setStyleSheet("""
             QPushButton {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
                                             stop:0 #d4a017, stop:1 #b8860b);
                 color: #2b1a0e;
-                padding: 18px 50px;
+                padding: 12px 40px;
                 border-radius: 12px;
                 font-weight: bold;
-                font-size: 20px;
+                font-size: 18px;
                 border: 2px solid #f0c060;
             }
             QPushButton:hover {
@@ -102,80 +113,81 @@ class MainPage(QWidget):
             }
         """)
         self.play_btn.clicked.connect(self.play)
-        bg_layout.addWidget(self.play_btn, alignment=Qt.AlignLeft)
+        play_layout.addWidget(self.play_btn)
 
-        bg_layout.addStretch()
-
-    def create_server_frame(self, address, description):
-        frame = QFrame()
-        frame.setStyleSheet("""
-            QFrame {
+        # Выбор сборки (ComboBox)
+        self.build_combo = QComboBox()
+        self.build_combo.addItems(["GoidaSlon", "GoidaBase"])  # начальные названия, можно загрузить с сервера
+        self.build_combo.setStyleSheet("""
+            QComboBox {
                 background: rgba(40, 30, 20, 0.6);
-                border-radius: 10px;
-                padding: 15px;
                 border: 1px solid #6b4a2b;
-            }
-        """)
-        layout = QVBoxLayout()
-        layout.setSpacing(8)
-
-        addr_label = QLabel(address)
-        addr_label.setStyleSheet("color: #d4a017; font-weight: bold; font-size: 16px; font-family: monospace;")
-        layout.addWidget(addr_label)
-
-        desc_label = QLabel(description)
-        desc_label.setWordWrap(True)
-        desc_label.setStyleSheet("color: #c0a080; font-size: 12px;")
-        layout.addWidget(desc_label)
-
-        copy_btn = QPushButton("СКОПИРОВАТЬ АДРЕС")
-        copy_btn.setStyleSheet("""
-            QPushButton {
-                background: #4a3520;
+                border-radius: 8px;
+                padding: 10px 15px;
                 color: #f0d080;
-                padding: 6px;
-                border-radius: 5px;
-                border: 1px solid #8b5a2b;
-                font-size: 11px;
+                font-size: 14px;
+                min-width: 200px;
             }
-            QPushButton:hover {
-                background: #5a4028;
+            QComboBox::drop-down {
+                border: none;
+                width: 20px;
             }
-        """)
-        copy_btn.clicked.connect(lambda: self.copy_to_clipboard(address))
-        layout.addWidget(copy_btn)
-
-        frame.setLayout(layout)
-        return frame
-
-    def create_tariff_card(self, title, price, description):
-        frame = QFrame()
-        frame.setStyleSheet("""
-            QFrame {
-                background: rgba(40, 30, 20, 0.7);
-                border-radius: 10px;
-                padding: 12px;
+            QComboBox::down-arrow {
+                image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSI4Ij48cGF0aCBkPSJNMiAybDQgNCA0LTQiIHN0cm9rZT0iI2YwZDA4MCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PC9zdmc+);
+                width: 12px;
+                height: 8px;
+            }
+            QComboBox QAbstractItemView {
+                background: #2a1a0e;
+                color: #f0d080;
+                selection-background-color: #d4a017;
                 border: 1px solid #6b4a2b;
             }
         """)
-        layout = QVBoxLayout()
-        layout.setSpacing(5)
+        play_layout.addWidget(self.build_combo)
 
-        title_label = QLabel(title)
-        title_label.setStyleSheet("color: #d4a017; font-weight: bold; font-size: 14px;")
-        layout.addWidget(title_label)
 
-        price_label = QLabel(price)
-        price_label.setStyleSheet("color: #f0c060; font-weight: bold; font-size: 20px;")
-        layout.addWidget(price_label)
+        play_layout.addStretch()
+        bg_layout.addLayout(play_layout)
 
-        desc_label = QLabel(description)
-        desc_label.setWordWrap(True)
-        desc_label.setStyleSheet("color: #c0a080; font-size: 11px;")
-        layout.addWidget(desc_label)
 
-        frame.setLayout(layout)
-        return frame
+        # ---------- ОБНОВЛЕНИЕ СПИСКА СБОРОК И ПРОВЕРКА ----------
+        self.build_combo.currentIndexChanged.connect(self.on_build_changed)
+        self.current_build = self.build_combo.currentText()
+        # Загружаем список сборок с сервера (асинхронно)
+        self.load_builds_from_server()
+
+    def load_builds_from_server(self):
+        """Запрашивает список сборок с сервера и обновляет ComboBox."""
+        try:
+            from core.auth import SERVER_URL
+            import requests
+            resp = requests.get(f"{SERVER_URL}/api/list_builds", timeout=5)
+            if resp.status_code == 200:
+                data = resp.json()
+                if data.get('success'):
+                    builds = data.get('builds', [])
+                    if builds:
+                        current = self.build_combo.currentText()
+                        self.build_combo.clear()
+                        for build in builds:
+                            self.build_combo.addItem(build['name'])
+                        # Восстанавливаем текущий выбор, если он был
+                        index = self.build_combo.findText(current)
+                        if index >= 0:
+                            self.build_combo.setCurrentIndex(index)
+        except:
+            pass  # если не загрузилось, оставляем дефолтный список
+
+
+    def on_build_changed(self, index):
+        """При смене сборки проверяем обновления."""
+        build_name = self.build_combo.currentText()
+        client_dir = self.parent.config.get("install_path", "C:\\gcl")
+        need_update, version, msg = check_and_update_build(build_name, client_dir)
+        if need_update:
+            from PySide6.QtWidgets import QMessageBox
+            QMessageBox.information(self, "Обновление", msg)
 
     def copy_to_clipboard(self, text):
         clipboard = QApplication.clipboard()
@@ -192,10 +204,18 @@ class MainPage(QWidget):
                 QMessageBox.critical(self, "Доступ запрещён", f"Вы забанены.\nПричина: {reason}")
                 return
 
-        # Проверка наличия установленной версии
+        build_name = self.build_combo.currentText()
         client_dir = self.parent.config.get("install_path", "C:\\gcl")
-        if not is_neoforge_installed(client_dir):
+
+        # Проверяем обновление сборки перед запуском
+        need_update, version, msg = check_and_update_build(build_name, client_dir)
+        if need_update:
             from PySide6.QtWidgets import QMessageBox
+            QMessageBox.information(self, "Обновление", msg)
+
+        # Далее идёт проверка наличия Neoforge и запуск игры
+        # (можете оставить свою логику или вызывать существующий код)
+        if not is_neoforge_installed(client_dir):
             reply = QMessageBox.question(
                 self,
                 "Установка Minecraft",
@@ -209,17 +229,12 @@ class MainPage(QWidget):
             launch_minecraft(self.parent.config, client_dir)
 
     def install_version(self, client_dir):
-        # Блокируем кнопку, чтобы избежать повторных нажатий
         self.play_btn.setEnabled(False)
         self.play_btn.setText("Установка...")
-
-        # Создаём диалог прогресса
         self.progress_dialog = QProgressDialog("Установка Minecraft...", "Отмена", 0, 100, self)
         self.progress_dialog.setWindowTitle("Установка")
         self.progress_dialog.setModal(True)
         self.progress_dialog.canceled.connect(self.cancel_install)
-
-        # Создаём и запускаем поток установки
         self.install_thread = InstallThread("1.21.1", "21.1.233", client_dir)
         self.install_thread.progress.connect(self.update_progress)
         self.install_thread.finished.connect(self.install_finished)
@@ -231,16 +246,13 @@ class MainPage(QWidget):
             self.progress_dialog.setLabelText(message)
 
     def install_finished(self, success, result):
-        # Закрываем диалог, разблокируем кнопку
         if self.progress_dialog:
             self.progress_dialog.close()
         self.play_btn.setEnabled(True)
         self.play_btn.setText("▶ ИГРАТЬ")
-
         if success:
             from PySide6.QtWidgets import QMessageBox
             QMessageBox.information(self, "Успех", f"Версия {result} успешно установлена!")
-            # Запускаем игру
             client_dir = self.parent.config.get("install_path", "C:\\gcl")
             launch_minecraft(self.parent.config, client_dir)
         else:
@@ -249,8 +261,6 @@ class MainPage(QWidget):
 
     def cancel_install(self):
         if self.install_thread and self.install_thread.isRunning():
-            # Поток невозможно прервать корректно, но мы можем попытаться завершить его.
-            # Лучше просто завершить поток (это небезопасно, но для простоты – допустимо)
             self.install_thread.terminate()
             self.install_thread.wait()
         self.play_btn.setEnabled(True)

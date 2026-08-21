@@ -4,6 +4,16 @@ from PySide6.QtGui import QPixmap
 import requests
 from io import BytesIO
 
+
+def translate_role(role):
+    roles = {
+        "admin": "Админ",
+        "player": "Игрок",
+        "moderator": "Модератор",
+        "banned": "Забанен"
+    }
+    return roles.get(role.lower(), role.capitalize())
+
 class ProfilePage(QWidget):
     def __init__(self, parent):
         super().__init__(parent)
@@ -43,7 +53,7 @@ class ProfilePage(QWidget):
 
     def update_info(self, username, role, uuid):
         self.nick_label.setText(f"Ник: {username}")
-        self.status_label.setText(f"Статус: {role.capitalize()}")
+        self.status_label.setText(f"Статус: {translate_role(role)}")
         self.uuid_label.setText(f"UUID: {uuid}")
 
     def logout(self):

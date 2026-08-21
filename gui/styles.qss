@@ -1,93 +1,131 @@
 QMainWindow {
-    background-color: #1a0f08;
+    background-color: #1a1a2e;
     border: none;
 }
-
 QWidget {
-    font-family: "Segoe UI", "Arial", sans-serif;
+    background-color: transparent;
+    font-family: "Segoe UI", Arial, sans-serif;
 }
-
-#loginPage {
-    background-color: #1a0f08;
+QStackedWidget {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #16213e, stop:1 #1a1a2e);
 }
-
-#mainBackground {
-    background-color: #1a0f08;
-    border: none;
-}
-
 QLineEdit {
-    background-color: rgba(40, 30, 20, 0.5);
-    border: 1px solid #6b4a2b;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 2px solid #2a2a4a;
     border-radius: 10px;
     padding: 12px 15px;
-    color: #f0d080;
+    color: #e0e0e0;
     font-size: 14px;
+    selection-background-color: #00d4ff;
 }
 QLineEdit:focus {
-    border-color: #d4a017;
-    background-color: rgba(60, 40, 25, 0.6);
+    border-color: #00d4ff;
+    background-color: rgba(255, 255, 255, 0.12);
 }
 QLineEdit::placeholder {
-    color: #8b7a5a;
+    color: #8888aa;
 }
-
 QPushButton {
-    background-color: #4a3520;
-    color: #f0d080;
-    border: 1px solid #6b4a2b;
+    background-color: #2a2a4a;
+    color: #cccccc;
+    border: 2px solid #3a3a5a;
     border-radius: 10px;
     padding: 10px 20px;
     font-size: 14px;
     font-weight: bold;
 }
 QPushButton:hover {
-    background-color: #5a4028;
-    border-color: #d4a017;
-    color: #f0e0b0;
+    background-color: #3a3a5a;
+    border-color: #00d4ff;
+    color: white;
 }
 QPushButton:pressed {
-    background-color: #2a1a0e;
+    background-color: #1a1a3a;
 }
-
 QCheckBox {
-    color: #c0a080;
+    color: #cccccc;
     spacing: 8px;
 }
 QCheckBox::indicator {
     width: 18px;
     height: 18px;
     border-radius: 5px;
-    border: 1px solid #6b4a2b;
-    background-color: #2a1a0e;
+    border: 2px solid #3a3a5a;
+    background-color: #1a1a2e;
 }
 QCheckBox::indicator:checked {
-    background-color: #d4a017;
-    border-color: #d4a017;
+    background-color: #00d4ff;
+    border-color: #00d4ff;
 }
 QCheckBox::indicator:hover {
-    border-color: #d4a017;
+    border-color: #00d4ff;
 }
-
+QComboBox {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 2px solid #2a2a4a;
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: #e0e0e0;
+}
+QComboBox:focus {
+    border-color: #00d4ff;
+}
+QComboBox::drop-down {
+    border: none;
+    width: 20px;
+}
+QComboBox::down-arrow {
+    image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSI4Ij48cGF0aCBkPSJNMiAybDQgNCA0LTQiIHN0cm9rZT0iI2NjY2NjYyIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PC9zdmc+);
+    width: 12px;
+    height: 8px;
+}
+QComboBox QAbstractItemView {
+    background-color: #1a1a2e;
+    color: #e0e0e0;
+    selection-background-color: #00d4ff;
+    border: 2px solid #2a2a4a;
+    border-radius: 8px;
+}
+QLabel {
+    color: #e0e0e0;
+}
+#loginPage, #registerPage {
+    background: transparent;
+}
 #sidebar {
     background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                stop:0 #2a1a0e, stop:1 #1a0f08);
-    border-right: 1px solid #4a3520;
+                                stop:0 #16213e, stop:1 #1a1a2e);
+    border-right: 1px solid #2a2a4a;
 }
 QPushButton#sidebarButton {
     background: transparent;
     border: none;
     border-radius: 12px;
-    color: #b8946a;
+    color: #aaaaaa;
     font-size: 24px;
     font-weight: bold;
+    text-align: center;
+    padding: 0;
 }
 QPushButton#sidebarButton:hover {
-    background: rgba(212, 160, 23, 0.2);
-    color: #f0c060;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
 }
 QPushButton#sidebarButton:checked {
     background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                stop:0 #d4a017, stop:1 #b8860b);
-    color: #2b1a0e;
+                                stop:0 #00d4ff, stop:1 #0078d4);
+    color: white;
+}
+QPushButton#sidebarButton::tooltip {
+    background: #1a1a2e;
+    color: white;
+    border: 1px solid #3a3a5a;
+}
+.error-label {
+    color: #ff4444;
+    font-weight: bold;
+    background-color: rgba(255, 68, 68, 0.1);
+    border-radius: 8px;
+    padding: 8px;
 }

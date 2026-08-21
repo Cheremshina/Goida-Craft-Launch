@@ -1,3 +1,4 @@
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QStackedWidget, QWidget, QVBoxLayout,
     QHBoxLayout, QPushButton, QFrame, QMessageBox
@@ -7,8 +8,11 @@ from .login_page import LoginPage
 from .profile_page import ProfilePage
 from .settings_page import SettingsPage
 from .main_page import MainPage
+from .info_page import InfoPage
 from core.config import Config
 from core.auth import get_public_ip, check_status, send_heartbeat, get_online_list
+import sys
+import os
 
 try:
     from pypresence import Presence
@@ -29,7 +33,8 @@ class LauncherWindow(QMainWindow):
         if not self.config.get("install_path"):
             self.config.set("install_path", "C:\\gcl")
 
-        self.setWindowTitle("GoidaCraft v3.1.3")
+        self.setWindowTitle("GoidaCraft")
+        self.setWindowIcon(QIcon("assets/goida.png"))
         self.setFixedSize(1000, 700)
         self.setStyleSheet(self.load_styles())
 
@@ -53,17 +58,20 @@ class LauncherWindow(QMainWindow):
         self.btn_main = self.create_sidebar_button("🏠", "Главная")
         self.btn_profile = self.create_sidebar_button("👤", "Профиль")
         self.btn_settings = self.create_sidebar_button("⚙", "Настройки")
+        self.btn_info = self.create_sidebar_button("ℹ️", "О проекте")
         self.btn_logout = self.create_sidebar_button("🚪", "Выйти")
 
         sidebar_layout.addWidget(self.btn_main)
         sidebar_layout.addWidget(self.btn_profile)
         sidebar_layout.addWidget(self.btn_settings)
+        sidebar_layout.addWidget(self.btn_info)
         sidebar_layout.addStretch()
         sidebar_layout.addWidget(self.btn_logout)
 
         self.btn_main.clicked.connect(self.show_main)
         self.btn_profile.clicked.connect(self.show_profile)
         self.btn_settings.clicked.connect(self.show_settings)
+        self.btn_info.clicked.connect(self.show_info)
         self.btn_logout.clicked.connect(self.close)
 
         self.stack = QStackedWidget()
@@ -73,6 +81,8 @@ class LauncherWindow(QMainWindow):
         self.main_page = MainPage(self)
         self.profile_page = ProfilePage(self)
         self.settings_page = SettingsPage(self)
+        self.info_page = InfoPage(self)
+        self.stack.addWidget(self.info_page)
 
         self.stack.addWidget(self.login_page)
         self.stack.addWidget(self.main_page)
@@ -93,8 +103,10 @@ class LauncherWindow(QMainWindow):
         return btn
 
     def load_styles(self):
+        base_path = os.path.dirname(os.path.abspath(__file__))
+        style_path = os.path.join(base_path, "styles.qss")
         try:
-            with open("gui/styles.qss", "r") as f:
+            with open(style_path, "r") as f:
                 return f.read()
         except FileNotFoundError:
             return ""
@@ -150,20 +162,18 @@ class LauncherWindow(QMainWindow):
                 state=f"Ник: {self.username}",
                 details="Играет в GoidaCraft",
                 large_image="goida",
-                large_text="GoidaCraft v3.1.3",
+                large_text="GoidaCraft",
                 small_image="small_icon",
                 small_text="Create + Aeronautics"
             )
-            print("Discord RPC запущен")
         except Exception as e:
-            print(f"Discord RPC error: {e}")
+            print("")
 
     def stop_discord_rpc(self):
         if self.rpc:
             try:
                 self.rpc.clear()
                 self.rpc.close()
-                print("Discord RPC остановлен")
             except:
                 pass
             self.rpc = None
@@ -188,8 +198,13 @@ class LauncherWindow(QMainWindow):
         self.sidebar.show()
         self.select_sidebar_button(self.btn_settings)
 
+    def show_info(self):
+        self.stack.setCurrentWidget(self.info_page)
+        self.sidebar.show()
+        self.select_sidebar_button(self.btn_info)
+
     def select_sidebar_button(self, selected):
-        for btn in [self.btn_main, self.btn_profile, self.btn_settings]:
+        for btn in [self.btn_main, self.btn_profile, self.btn_settings, self.btn_info]:
             btn.setChecked(btn is selected)
 
     def closeEvent(self, event):
